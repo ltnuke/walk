@@ -304,8 +304,10 @@ function readInput(){
     var tn=idxFromISO(D?D.today:HASH.get("n")), t=(tn===null)?dev:tn, fromFuture=t>dev;
     if(fromFuture) t=dev;   /* a link can’t come from the future (usually the YYYY date-format trap): the phone’s date wins */
     var daily=series(s0, vals);
-    /* Fallback if Group By Day double counts: send Watch steps as d and iPhone steps as p; each day takes the larger. */
-    if(!D && HASH.has("p")){ var p=series(s0, parseDays(HASH.get("p"))); for(var i=0;i<N;i++) daily[i]=Math.max(daily[i],p[i]); }
+    /* Group By Day adds iPhone + Watch together, so the shortcut sends them separately (d = Watch, p = iPhone, sp = iPhone start) and each day takes the larger. */
+    var pvals = (!D && HASH.has("p")) ? parseDays(HASH.get("p")) : [], sp=idxFromISO(HASH.get("sp")); if(sp===null) sp=s0;
+    if(pvals.length){ var p=series(sp, pvals); for(var i=0;i<N;i++) daily[i]=Math.max(daily[i],p[i]); }
+    if(!vals.length && pvals.length){ vals=pvals; s0=sp; }   /* no Watch data: check the iPhone list instead */
     var warn=[];
     if(t<dev) warn.push("These numbers are from "+wdShort(t)+". Open the shortcut for today’s.");
     else if(fromFuture) warn.push("The shortcut’s date ("+nb(dt(tn).toLocaleDateString("en-US",{timeZone:"UTC",weekday:"short",month:"short",day:"numeric",year:"numeric"}))+") is ahead of this phone’s, so today’s date was used. Its date format should be yyyy-MM-dd, with a lowercase yyyy.");
