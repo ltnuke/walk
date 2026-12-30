@@ -212,11 +212,6 @@ div.g-row .g-end{padding-right:24px}
 .m.cur .mn{color:var(--ember-text)}
 
 .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
-.replay{position:relative; z-index:2; display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--card); border:1.5px dashed rgba(46,91,69,.35); border-radius:20px; padding:14px 16px; margin:0 0 14px; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
-.replay .ri{flex:none; width:38px; height:38px; border-radius:12px; background:var(--forest); color:#F6F1E7; display:grid; place-items:center; font-family:var(--serif); font-size:15px}
-.replay .rt{font-weight:650; font-size:14.5px} .replay .rs{font-size:12.5px; color:var(--ink-soft); margin-top:2px}
-.replay-bar{display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--forest); color:#F6F1E7; border-radius:16px; padding:11px 12px 11px 14px; margin:0 0 14px; font-size:13px; line-height:1.35}
-.replay-bar button{flex:none; border:0; background:#F6F1E7; color:var(--forest); font-weight:700; font-size:12.5px; border-radius:99px; padding:0 14px; min-height:36px; cursor:pointer}
 .foot{font-size:12px; line-height:1.5; color:var(--ink-soft); margin-top:18px; text-align:center; padding:0 10px}
 
 .reveal{animation:rise .75s cubic-bezier(.2,.7,.2,1) both; animation-delay:calc(var(--i,0) * 70ms)}
@@ -331,8 +326,7 @@ function readInput(){
       if(zeros) warn.push((zeros===1&&t>0&&daily[t-1]===0?"Yesterday shows":zeros+(zeros===1?" day this past week shows":" days this past week show"))+" 0 steps. If you walked, open the Health app so your Watch syncs, then run the shortcut again.");
       nz.sort(function(a,b){return a-b;}); if(nz.length>=3 && nz[Math.floor(nz.length/2)]<200) warn.push("These step numbers look too small. Check the phone’s number format.");
     }
-    var dataStart = pvals.length ? Math.min(s0, sp) : s0;
-    return {daily:daily, t:t, demo:false, warn:warn, dataStart:dataStart, replay:HASH.get("r")==="1"};
+    return {daily:daily, t:t, demo:false, warn:warn};
   }
   var t2=idxFromISO(HASH.get("demo")||YEAR+"-06-16"); if(t2===null) t2=idxFromISO(YEAR+"-06-16");
   return {daily:demoSeries(t2), t:t2, demo:true, warn:[]};
@@ -420,9 +414,6 @@ function verdict(M, s, e, W, T, kind){
   var pc=pace(per); pc.l=line; pc.g=g; return pc;
 }
 
-/* ---------- replay: the same data, a year earlier ---------- */
-function yearLink(y, replay){ var q=new URLSearchParams(HASH.toString()); q.delete("y"); q.delete("r"); if(y){ q.set("y",String(y)); if(replay) q.set("r","1"); } return "#"+q.toString(); }
-
 /* ---------- render ---------- */
 function render(M, inp){
   var demo=inp.demo, app=document.getElementById("app"); while(app.firstChild) app.removeChild(app.firstChild);
@@ -436,8 +427,6 @@ function render(M, inp){
   put(app, E("div.top",R(),[E("div.brand",null,["The ",E("b",null,"2.7M")," Walk · "+YEAR]), E("div.updated",null,stamp)]));
   if(demo) put(app, E("div.ribbon",null,"Sample numbers"));
   inp.warn.forEach(function(w){ put(app, E("div.warn",{role:"status"},[E("span.wi",{"aria-hidden":"true"},"!"),E("span",null,w)])); });
-  if(inp.replay){ var back=E("button",{type:"button"},"Back to "+(YEAR+1)); back.addEventListener("click",function(){ location.hash=yearLink(null); });
-    put(app, E("div.replay-bar",{role:"note"},[E("span",null,[B(YEAR+" replay: ")," your real "+YEAR+" steps against the same 2.7M plan."]), back])); }
 
   /* hero */
   if(M.pre){
@@ -490,11 +479,6 @@ function render(M, inp){
     }
   }
   put(app, gl);
-  var canReplay = !demo && !inp.replay && inp.dataStart!==undefined && inp.dataStart<=idxOf(YEAR-1,0,1)-idxOf(YEAR,0,1)+0;
-  function replayCard(){ var b=E("button.replay",{type:"button"},[E("span.ri",{"aria-hidden":"true"},String(YEAR-1).slice(2)),
-      E("span",null,[E("div.rt",null,"How would "+(YEAR-1)+" have gone?"), E("div.rs",null,"See your real "+(YEAR-1)+" steps against the same plan")]), chev(1)]);
-    b.addEventListener("click",function(){ location.hash=yearLink(YEAR-1,true); }); return b; }
-  if(canReplay && M.pre) put(app, E("div",R(),replayCard()));
 
   /* trail */
   var trail=E("div.trail",R()); put(app,trail);
@@ -574,7 +558,6 @@ function render(M, inp){
       E("div.hint",null,"Tap a month to see its calendar.")]));
   }
 
-  if(canReplay && !M.pre) put(app, E("div",R(),replayCard()));
   put(app, E("p.foot",R(),"Counted by Apple Health from your iPhone and Apple Watch, with duplicates removed. Weeks run Monday to Sunday. Plan: 10,385 steps on 5 days = 51,925 a week. Open the shortcut anytime for a fresh count."));
 
   drawTrail(trail, M);
