@@ -307,8 +307,13 @@ function readInput(){
     /* Group By Day adds iPhone + Watch together, so the shortcut sends them separately (d = Watch, p = iPhone, sp = iPhone start) and each day takes the larger. */
     var pvals = (!D && HASH.has("p")) ? parseDays(HASH.get("p")) : [], sp=idxFromISO(HASH.get("sp")); if(sp===null) sp=s0;
     if(pvals.length){ var p=series(sp, pvals); for(var i=0;i<N;i++) daily[i]=Math.max(daily[i],p[i]); }
+    var sameLists=false;
+    if(vals.length && pvals.length){ var dw=series(s0,vals), dp=series(sp,pvals), both=0, eq=0;
+      for(var q=0;q<N;q++){ if(dw[q]>0&&dp[q]>0){ both++; if(dw[q]===dp[q]) eq++; } }
+      sameLists = both>=7 && eq===both; }
     if(!vals.length && pvals.length){ vals=pvals; s0=sp; }   /* no Watch data: check the iPhone list instead */
     var warn=[];
+    if(sameLists) warn.push("The shortcut’s two device steps aren’t set up yet, so steps are counted twice. Open the shortcut, tap “Source is” in each Find Health Samples step, and pick the Apple Watch in the first and the iPhone in the second.");
     if(t<dev) warn.push("These numbers are from "+wdShort(t)+". Open the shortcut for today’s.");
     else if(fromFuture) warn.push("The shortcut’s date ("+nb(dt(tn).toLocaleDateString("en-US",{timeZone:"UTC",weekday:"short",month:"short",day:"numeric",year:"numeric"}))+") is ahead of this phone’s, so today’s date was used. Its date format should be yyyy-MM-dd, with a lowercase yyyy.");
     if(vals.length && t>=0 && t<N){
