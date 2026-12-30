@@ -64,7 +64,7 @@ button{font:inherit; color:inherit}
 .mstone .mi{flex:none; width:30px; height:30px; border-radius:50%; border:2px solid var(--gold-text); display:grid; place-items:center; font-family:var(--serif); font-size:13px; color:var(--gold-text)}
 
 /* at a glance: this week / this month / the year */
-.glance{background:var(--card); border:1px solid var(--line); border-radius:22px; margin:18px 0 6px; padding:4px 0;
+.glance{position:relative; z-index:2; background:var(--card); border:1px solid var(--line); border-radius:22px; margin:18px 0 6px; padding:4px 0;
   box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 18px 36px -28px rgba(30,42,35,.45)}
 .g-row{display:flex; align-items:center; gap:12px; padding:12px 14px 12px 16px; min-height:64px; width:100%; text-align:left; background:none; border:0; border-radius:18px; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
 .g-row + .g-row{border-top:1px solid var(--line); border-radius:0}
@@ -72,11 +72,12 @@ button.g-row{cursor:pointer}
 .g-main{flex:1; min-width:0}
 .g-lab{font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft)}
 .g-val{font-family:var(--serif); font-size:24px; line-height:1.05; margin-top:3px}
-.g-val small{font-family:var(--sans); font-size:12.5px; color:var(--ink-soft); margin-left:4px}
+.g-val small{font-family:var(--sans); font-size:12.5px; color:var(--ink-soft)}
 .g-sub{font-size:12.5px; color:var(--ink-soft); margin-top:3px; line-height:1.3}
 .g-sub b{color:var(--ink); font-weight:650}
 .g-end{display:flex; align-items:center; gap:6px; flex:none}
 .g-end svg{color:var(--ink-soft)}
+div.g-row .g-end{padding-right:24px}
 
 .chip{flex:none; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; padding:5px 10px; border-radius:99px; color:#fff; white-space:nowrap}
 .chip.good{background:var(--forest)} .chip.ok{background:#4A7559} .chip.push,.chip.start{background:var(--gold-text)} .chip.short{background:var(--ember-text)}
@@ -115,10 +116,10 @@ button.g-row{cursor:pointer}
 
 /* explorer */
 .ex-top{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px}
-.seg{display:inline-flex; background:var(--paper-2); border-radius:99px; padding:3px}
-.seg button{font-size:13px; font-weight:650; border:0; background:none; min-height:40px; padding:0 18px; border-radius:99px; color:#4A564D; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+.seg{display:inline-flex; background:var(--paper-2); border-radius:99px; padding:2px}
+.seg button{font-size:13px; font-weight:650; border:0; background:none; min-height:44px; padding:0 clamp(12px,4vw,18px); border-radius:99px; color:#4A564D; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
 .seg button.on{background:#FFFDF8; color:var(--ink); box-shadow:0 1px 3px rgba(30,42,35,.12)}
-.navs{display:flex; gap:8px}
+.navs{display:flex; gap:8px; margin-left:auto}
 .nav{width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:#FFFDF8; color:var(--ink); cursor:pointer; padding:0; display:grid; place-items:center; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
 .nav[disabled]{opacity:.28; cursor:default}
 .ex-title{display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:10px}
@@ -173,7 +174,7 @@ button.g-row{cursor:pointer}
 .tiles{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:14px}
 .tile{background:var(--card); border:1px solid var(--line); border-radius:20px; padding:14px 13px 13px; position:relative; overflow:hidden}
 .tile .tl2{font-size:10.5px; font-weight:650; letter-spacing:.13em; text-transform:uppercase; color:var(--ink-soft)}
-.tile .tn{font-family:var(--serif); font-size:clamp(28px,8.6vw,34px); line-height:1; margin:8px 0 4px; letter-spacing:-.015em; white-space:nowrap}
+.tile .tn{font-family:var(--serif); font-size:clamp(22px,8.6vw,34px); line-height:1; margin:8px 0 4px; letter-spacing:-.015em; white-space:nowrap}
 .tile .tn small{font-family:var(--sans); font-size:12px; color:var(--ink-soft); margin-left:3px; letter-spacing:0}
 .tile .tx{font-size:12px; color:var(--ink-soft); line-height:1.35}
 .tile .tx b{color:var(--ink)}
@@ -210,6 +211,7 @@ button.g-row{cursor:pointer}
 .m.fut .mv{color:#7D877F}
 .m.cur .mn{color:var(--ember-text)}
 
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 .foot{font-size:12px; line-height:1.5; color:var(--ink-soft); margin-top:18px; text-align:center; padding:0 10px}
 
 .reveal{animation:rise .75s cubic-bezier(.2,.7,.2,1) both; animation-delay:calc(var(--i,0) * 70ms)}
@@ -219,16 +221,19 @@ button.g-row{cursor:pointer}
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<div id="exLive" class="sr" aria-live="polite"></div>
 <script>
 (function(){
 "use strict";
 /* ---------- the plan ---------- */
-var GOAL=2700000, DAY_GOAL=10385, WEEK_GOAL=DAY_GOAL*5, PD=WEEK_GOAL/7, MS=864e5;   /* PD = plan per calendar day */
+var GOAL=2700000, DAY_GOAL=10385, WEEK_GOAL=DAY_GOAL*5, PD=WEEK_GOAL/7, MS=864e5;   /* PD = weekly plan per calendar day */
 var HASH=new URLSearchParams(location.hash.slice(1)||location.search.slice(1));
 /* The year defaults to 2027; "y=2026" in the link lets someone test on this year's data. */
 var YEAR=(function(){ var y=parseInt(HASH.get("y"),10); return (y>=2024&&y<=2035)?y:2027; })();
 var N=((YEAR%4===0&&YEAR%100!==0)||YEAR%400===0)?366:365;
+GP=GOAL/N;
 var J1=Date.UTC(YEAR,0,1), OFF=(new Date(J1).getUTCDay()+6)%7;   /* Monday-based weekday of Jan 1 */
+var GP; /* 2.7M pace per day, set once N is known */
 var MILESTONES=[100000,250000,500000,750000,1000000,1500000,2000000,2500000,2700000];
 var REDUCE=!!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 var VIEW={mode:"week", wk:null, mo:null};
@@ -293,21 +298,25 @@ function demoSeries(t){
 }
 function readInput(){
   var dev=devIdx(), jan1=YEAR+"-01-01", D=window.STEPS_DATA;
-  if(D || HASH.has("d")){
+  if(D || HASH.has("d") || HASH.has("p")){
     var s0=idxFromISO((D?D.start:HASH.get("s"))||jan1); if(s0===null) s0=0;
     var vals = D ? (Array.isArray(D.days)?D.days.map(Number):parseDays(D.days)) : parseDays(HASH.get("d"));
-    var tn=idxFromISO(D?D.today:HASH.get("n")), t=(tn===null)?dev:tn;
+    var tn=idxFromISO(D?D.today:HASH.get("n")), t=(tn===null)?dev:tn, fromFuture=t>dev;
+    if(fromFuture) t=dev;   /* a link can’t come from the future (usually the YYYY date-format trap): the phone’s date wins */
     var daily=series(s0, vals);
     /* Fallback if Group By Day double counts: send Watch steps as d and iPhone steps as p; each day takes the larger. */
     if(!D && HASH.has("p")){ var p=series(s0, parseDays(HASH.get("p"))); for(var i=0;i<N;i++) daily[i]=Math.max(daily[i],p[i]); }
     var warn=[];
     if(t<dev) warn.push("These numbers are from "+wdShort(t)+". Open the shortcut for today’s.");
-    else if(t>dev) warn.push("The shortcut’s date ("+wdShort(t)+") is ahead of this phone’s. Its date format should be yyyy-MM-dd, with a lowercase yyyy.");
+    else if(fromFuture) warn.push("The shortcut’s date ("+nb(dt(tn).toLocaleDateString("en-US",{timeZone:"UTC",weekday:"short",month:"short",day:"numeric",year:"numeric"}))+") is ahead of this phone’s, so today’s date was used. Its date format should be yyyy-MM-dd, with a lowercase yyyy.");
     if(vals.length && t>=0 && t<N){
-      var last=s0+vals.length-1;
-      if(Math.abs(t-last)>1) warn.push("The shortcut sent "+vals.length+" days of steps for "+(t-s0+1)+" days. Check its date range and Fill Missing.");
-      var zeros=0, nz=[]; for(var z=Math.max(0,s0); z<t && z<N; z++){ if(daily[z]===0) zeros++; else nz.push(daily[z]); }
-      if(zeros) warn.push(zeros+(zeros===1?" earlier day shows":" earlier days show")+" 0 steps. If that’s wrong, run the shortcut again.");
+      var expect=t-s0+1, diff=expect-vals.length;
+      if(diff===1) warn.push("One day is missing from the shortcut’s numbers (today, or a skipped day). Its date range should end at Tomorrow, with Fill Missing on.");
+      else if(diff!==0 && !(diff===-1 && !(vals[vals.length-1]>0))) warn.push("The shortcut sent "+vals.length+" days of steps for "+expect+" days. Check its date range and Fill Missing.");
+      var zeros=0, nz=[];
+      for(var z=Math.max(0,s0); z<t && z<N; z++) if(daily[z]>0) nz.push(daily[z]);
+      for(var z2=Math.max(0,s0,t-7); z2<t && z2<N; z2++) if(daily[z2]===0) zeros++;
+      if(zeros) warn.push((zeros===1&&t>0&&daily[t-1]===0?"Yesterday shows":zeros+(zeros===1?" day this past week shows":" days this past week show"))+" 0 steps. If you walked, open the Health app so your Watch syncs, then run the shortcut again.");
       nz.sort(function(a,b){return a-b;}); if(nz.length>=3 && nz[Math.floor(nz.length/2)]<200) warn.push("These step numbers look too small. Check the phone’s number format.");
     }
     return {daily:daily, t:t, demo:false, warn:warn};
@@ -327,11 +336,11 @@ function model(inp){
   M.curIx = M.post?-1:weekOf(Math.max(t,0)); M.cur = M.post?null:M.weeks[M.curIx];
   M.curMo = M.post?11:(M.pre?0:monthOf(t));
   M.last = done.length?done[done.length-1]:null;
-  if(M.last){ M.planThen=PD*(M.last.e+1); M.stepsThen=sum(d,0,M.last.e); M.ahead=M.stepsThen-M.planThen;
-    var i4=M.last.e-28; if(i4>=0) M.ahead4=sum(d,0,i4)-PD*(i4+1); }
-  var curOver = (M.cur&&!M.pre)?Math.max(0,M.cur.W-M.cur.target):0;
-  M.beyond = done.reduce(function(a,w){return a+Math.max(0,w.W-w.target);},0) + curOver;
-  M.weeksBeyond = done.filter(function(w){return w.W>w.target;}).length + (curOver>0?1:0);
+  if(M.last){ M.planThen=PD*(M.last.e+1); M.stepsThen=sum(d,0,M.last.e); M.ahead=M.stepsThen-GP*(M.last.e+1);   /* the year is judged against the 2.7M pace */
+    var i4=M.last.e-28; if(i4>=0) M.ahead4=sum(d,0,i4)-GP*(i4+1); }
+  var curOver = (M.cur&&!M.pre)?Math.max(0,Math.round(M.cur.W-M.cur.target)):0;
+  M.beyond = done.reduce(function(a,w){return a+Math.max(0,Math.round(w.W-w.target));},0) + curOver;
+  M.weeksBeyond = done.filter(function(w){return Math.round(w.W-w.target)>0;}).length + (curOver>0?1:0);
   M.weeksHit=done.filter(function(w){return w.W>=w.target;}).length; M.weeksDone=done.length;
   M.streak=0; for(var k=done.length-1;k>=0;k--){ if(done[k].W>=done[k].target) M.streak++; else break; }
   M.best=done.filter(function(w){return w.days===7;}).reduce(function(b,w){return (!b||w.W>b.W)?w:b;},null);
@@ -350,6 +359,9 @@ function model(inp){
     var full=done.filter(function(w){return w.days===7;}).slice(-4);
     if(full.length===4 && M.stepsThen<GOAL){ var r4=full.reduce(function(a,w){return a+w.W;},0)/28;
       if(r4>rate*1.03) M.finish4=M.last.e+Math.ceil((GOAL-M.stepsThen)/r4); }
+    var floor=Math.min(t,N-1);
+    if(M.finishIdx!==null) M.finishIdx=Math.max(M.finishIdx,floor);
+    if(M.finish4!==null) M.finish4=Math.max(M.finish4,floor);
   }
   M.months=[]; for(var m=0;m<12;m++){ var s=idxOf(YEAR,m,1), e=idxOf(YEAR,m+1,1)-1; M.months.push({m:m, s:s, e:e, W:sum(d,s,Math.min(e,tc)), target:PD*(e-s+1), toDate:PD*Math.max(0,Math.min(e,tc)-s+1)}); }
   return M;
@@ -369,6 +381,7 @@ function chev(dir){ var s=S("svg",{viewBox:"0 0 24 24",width:"18",height:"18","a
   S("path",{d:dir<0?"M14.5 5.5 8 12l6.5 6.5":"M9.5 5.5 16 12l-6.5 6.5",fill:"none",stroke:"currentColor","stroke-width":"2.3","stroke-linecap":"round","stroke-linejoin":"round"},null,s); return s; }
 
 /* ---------- verdict for a week or a month ---------- */
+function freshLine(M,e,kind){ return e===N-1 ? (M.goalAt!==undefined?"What a year.":"Every step still counts toward 2.7M.") : kind==="week" ? "Monday starts fresh." : fd(e+1,{month:"long"})+" starts fresh."; }
 function pace(per){ if(per<=DAY_GOAL) return {c:"ok",t:"On track"}; if(per<=13000) return {c:"push",t:"A push"}; return {c:"short",t:"Big push"}; }
 function verdict(M, s, e, W, T, kind){
   var t=M.t;
@@ -384,10 +397,10 @@ function verdict(M, s, e, W, T, kind){
     var l1=[B(n(rem))," to go today to finish on plan"], g1=n(rem)+" to go today";
     if(rem<=DAY_GOAL) return {c:"ok",t:"Almost",l:l1,g:g1};
     if(rem<=13000) return {c:"push",t:"A push",l:l1,g:g1};
-    var fresh = e===N-1 ? "Every step still counts toward 2.7M." : kind==="week" ? "Monday starts fresh." : fd(e+1,{month:"long"})+" starts fresh.";
-    return {c:"short",t:"Not this time",l:[B(n(rem))," short with today left. "+fresh],g:n(rem)+" short with today left"};
+    return {c:"short",t:"Not this time",l:[B(n(rem))," short with today left. "+freshLine(M,e,kind)],g:n(rem)+" short with today left"};
   }
   var per=Math.ceil(rem/left), thru=kind==="week"?weekEndName(e):short(e);
+  if(per>2*DAY_GOAL) return {c:"short",t:"Not this time",l:[B(n(rem))," to go, more than two walks a day. "+freshLine(M,e,kind)],g:n(rem)+" to go · out of reach"};
   var line=[B(n(rem))," to go · about ",B(n(per))," a day through "+thru], g=[B(n(rem))," to go · ",B(n(per)),"/day"];
   if(W>=T*elapsed/total) return {c:"good",t:"Ahead",l:line,g:g};
   if(t===s) return {c:"ok",t:t===0?"Day one":kind==="week"?"New week":"New month",l:line,g:g};
@@ -413,18 +426,18 @@ function render(M, inp){
     var dl=-M.t;
     put(app, E("section",R(),[E("div.kicker",null,"Your walk starts"),
       E("div.big",null, dl===1?"Tomorrow":["in "+dl, E("span.unit",null,"days")]),
-      E("div.sub",null,[E("span",null,wdShort(0)),DOT(),E("span",null,[B("2,700,000")," steps"]),DOT(),E("span",null,"51,925 a week")])]));
+      E("div.sub",null,[E("span",null,wdShort(0)),E("span",null,[DOT()," ",B("2,700,000")," steps"]),E("span",null,[DOT()," 51,925 a week"])])]));
   } else {
     var reached=M.goalAt!==undefined, todayLab = M.t===dev||demo ? " today" : " on "+short(M.t);
     put(app, E("section",R(),[E("div.kicker",null,M.post?"Your "+YEAR+" total":"Steps so far in "+YEAR),
-      E("div.big",{"data-count":M.total},n(M.total)),
-      E("div.sub",null,[E("span",null,[B(pct(M.total/GOAL))," of 2.7M"]),DOT(),
-        E("span",null, reached?B("Goal reached"):(M.post?n(GOAL-M.total)+" shy":n(GOAL-M.total)+" to go")),
-        (M.today&&!M.post)?DOT():null,(M.today&&!M.post)?E("span",null,n(M.today)+todayLab):null])]));
+      E("div.big",{"data-count":M.total,"aria-hidden":"true"},n(M.total)), E("span.sr",null,n(M.total)+" steps"),
+      E("div.sub",null,[E("span",null,[B(pct(M.total/GOAL))," of 2.7M"]),
+        E("span",null,[DOT()," ", reached?B(M.total>GOAL?"Goal reached":"Right on 2.7M"):(M.post?n(GOAL-M.total)+" shy":n(GOAL-M.total)+" to go")]),
+        (M.today&&!M.post)?E("span",null,[DOT()," "+n(M.today)+todayLab]):null])]));
   }
 
   /* banners */
-  if(M.goalAt!==undefined) put(app, E("div.celebrate",R(),[E("div.c1",null,"2.7 million. You did it."),E("div.c2",null,"Reached on "+fd(M.goalAt,{weekday:"long",month:"long",day:"numeric"})+(M.total>GOAL?" · "+n(M.total-GOAL)+" steps beyond":""))]));
+  if(M.goalAt!==undefined) put(app, E("div.celebrate",R(),[E("div.c1",null,"2.7 million. You did it."),E("div.c2",null,"Reached on "+fd(M.goalAt,{weekday:"long",month:"long",day:"numeric"}))]));
   else { var fresh=null; MILESTONES.forEach(function(m){ var at=M.reached[m]; if(at!==undefined && at>=M.t-1) fresh=m; });
     if(fresh){ var nx=MILESTONES[MILESTONES.indexOf(fresh)+1];
       put(app, E("div.mstone",R(),[E("span.mi",{"aria-hidden":"true"},k(fresh)),E("span",null,[B(k(fresh)+" steps!")," New stamp earned "+(M.reached[fresh]===M.t?"today":"yesterday")+(nx?". Next up: "+k(nx)+".":".")])])); } }
@@ -432,30 +445,30 @@ function render(M, inp){
   /* at a glance */
   var gl=E("section.glance",Object.assign(R(),{"aria-label":"How you’re doing"}));
   function row(opts){ var el=E(opts.tap?"button.g-row":"div.g-row", opts.tap?{type:"button"}:null, [
-      E("div.g-main",null,[E("div.g-lab",null,opts.lab), E("div.g-val",null,opts.val), opts.sub?E("div.g-sub",null,opts.sub):null]),
+      E("div.g-main",null,[E("div.g-lab",null,[opts.lab," "]), E("div.g-val",null,opts.val), opts.sub?E("div.g-sub",null,opts.sub):null]),
       E("div.g-end",null,[opts.chip?E("span.chip."+opts.chip.c,null,opts.chip.t):null, opts.tap?chev(1):null])]);
     if(opts.tap) el.addEventListener("click",opts.tap); put(gl,el); }
   if(M.pre){
     var mo0=M.months[0];
-    row({lab:"Week 1", val:["0",E("small",null,"of "+n(w1.target))], sub:w1span+", a short first week", chip:{c:"start",t:"Starts "+fd(0,{weekday:"short"})}, tap:function(){openView("week",0);}});
-    row({lab:fd(0,{month:"long"}), val:["0",E("small",null,"of "+n(mo0.target))], sub:"about "+n(PD)+" a day", chip:{c:"start",t:"Soon"}, tap:function(){openView("month",0);}});
+    row({lab:"Week 1", val:["0 ",E("small",null,"of "+n(w1.target))], sub:w1.days<7?w1span+", a short first week":"Mon–Sun, a full first week", chip:{c:"start",t:"Starts "+fd(0,{weekday:"short"})}, tap:function(){openView("week",0);}});
+    row({lab:fd(0,{month:"long"}), val:["0 ",E("small",null,"of "+n(mo0.target))], sub:"about "+n(PD)+" a day", chip:{c:"start",t:"Soon"}, tap:function(){openView("month",0);}});
     row({lab:"The year", val:"2,700,000", sub:"51,925 a week · 10,385 on any 5 days"});
   } else if(M.post){
     var rc=M.goalAt!==undefined;
-    row({lab:"The year", val:[n(M.total),E("small",null,"final")], sub: rc ? "2.7M reached "+short(M.goalAt) : pct(M.total/GOAL)+" of 2.7M · "+n(GOAL-M.total)+" shy",
+    row({lab:"The year", val:[n(M.total)+" ",E("small",null,"final")], sub: rc ? "2.7M reached "+short(M.goalAt) : pct(M.total/GOAL)+" of 2.7M · "+n(GOAL-M.total)+" shy",
       chip: rc?{c:"good",t:"Done"}:(M.total/GOAL>=.95?{c:"push",t:"So close"}:{c:"ok",t:"Finished"})});
   } else {
     var cw=M.cur, vw=verdict(M,cw.s,cw.e,cw.W,cw.target,"week"), cm=M.months[M.curMo], vm=verdict(M,cm.s,cm.e,cm.W,cm.target,"month");
-    row({lab:"This week", val:[n(cw.W),E("small",null,"of "+n(cw.target))], sub:vw.g, chip:vw, tap:function(){openView("week",M.curIx);}});
-    row({lab:"This month", val:[n(cm.W),E("small",null,"of "+n(cm.target))], sub:vm.g, chip:vm, tap:function(){openView("month",M.curMo);}});
-    if(M.goalAt!==undefined) row({lab:"The year", val:"Goal reached", sub:short(M.goalAt)+" · "+n(M.total-GOAL)+" beyond 2.7M", chip:{c:"good",t:"Done"}});
+    row({lab:"This week", val:[n(cw.W)+" ",E("small",null,"of "+n(cw.target))], sub:vw.g, chip:vw, tap:function(){openView("week",M.curIx);}});
+    row({lab:"This month", val:[n(cm.W)+" ",E("small",null,"of "+n(cm.target))], sub:vm.g, chip:vm, tap:function(){openView("month",M.curMo);}});
+    if(M.goalAt!==undefined){ var sp=N-1-M.goalAt; row({lab:"The year", val:"Goal reached", sub:short(M.goalAt)+(sp>0?" · "+sp+plural(sp," day"," days")+" to spare":" · on the last day"), chip:{c:"good",t:"Done"}}); }
     else if(!M.last) row({lab:"The year", val:"First checkpoint", sub: M.t===w1.e ? "Tonight, "+wdShort(w1.e) : wdShort(w1.e)+" · week 1 is "+w1span, chip:{c:"start",t:"Week 1"}});
     else {
       var a=M.ahead, small=Math.abs(a)<DAY_GOAL/2, thru=" · through "+wdShort(M.last.e);
-      var sub = small ? (a>=0?"+":"−")+n(Math.abs(a))+" vs plan"+thru : wdText(a)+(a>=0?" banked":" to make up")+thru;
+      var sub = small ? (Math.round(a)===0?"exactly on pace":(a>=0?"+":"−")+n(Math.abs(a))+" vs the 2.7M pace")+thru : wdText(a)+(a>=0?" banked":" to make up")+thru;
       if(a<0 && M.ahead4!==undefined && a-M.ahead4>=2000) sub+=" · "+n(a-M.ahead4)+" made up in 4 weeks";
-      row({lab:"The year", val: small?"Right on plan":n(Math.abs(a))+(a>=0?" ahead":" behind"), sub:sub,
-        chip: small?{c:"ok",t:"On plan"}:a>=0?{c:"good",t:"Ahead"}:{c:"short",t:"Behind"}});
+      row({lab:"The year", val: small?"Right on pace":n(Math.abs(a))+(a>=0?" ahead":" behind"), sub:sub,
+        chip: small?{c:"ok",t:"On pace"}:a>=0?{c:"good",t:"Ahead"}:{c:"short",t:"Behind"}});
     }
   }
   put(app, gl);
@@ -479,7 +492,7 @@ function render(M, inp){
     var goal=M.goalAt!==undefined, t1, t2;
     if(goal){ var spare=N-1-M.goalAt;
       t1=E("div.tile.accent",null,[E("div.tl2",null,"Goal reached"),E("div.tn",null,short(M.goalAt)),E("div.tx",null,spare>0?"with "+spare+plural(spare," day"," days")+" to spare":"on the very last day")]);
-      t2=E("div.tile",null,[E("div.tl2",null,"Past 2.7M"),E("div.tn",null,"+"+n(M.total-GOAL)),E("div.tx",null,"and counting")]);
+      t2=E("div.tile",null,[E("div.tl2",null,"Past 2.7M"),E("div.tn",null,M.total>GOAL?"+"+(M.total-GOAL>=1e6?k(M.total-GOAL):n(M.total-GOAL)):"0"),E("div.tx",null,M.total>GOAL?"and counting":"right on 2.7M")]);
     } else {
       t1 = M.daysLeft<=1
         ? E("div.tile.accent",null,[E("div.tl2",null,"Last day"),E("div.tn",null,[n(GOAL-M.total),E("small",null,"to go")]),E("div.tx",null,"today, the last day of "+YEAR)])
@@ -516,11 +529,11 @@ function render(M, inp){
   MILESTONES.forEach(function(m,ix){
     var got=M.reached[m]!==undefined, isNext=m===nextM&&!M.pre;
     if(got) put(stamps, E("div.stamp.got",{style:"--r:"+(((ix*37)%11)-5)+"deg","aria-label":k(m)+" reached "+short(M.reached[m])},E("div",{"aria-hidden":"true"},[E("div.sv",null,k(m)),E("div.sd",null,short(M.reached[m]))])));
-    else if(isNext) put(stamps, E("div.stamp.next",{style:"--p:"+Math.max(2,Math.min(99,(M.total-prev)/(m-prev)*100)),"aria-label":"Next: "+k(m)+", "+n(m-M.total)+" steps left"},E("div",{"aria-hidden":"true"},[E("div.sv",null,k(m)),E("div.sd",null,k(m-M.total)+" left")])));
+    else if(isNext) put(stamps, E("div.stamp.next",{style:"--p:"+Math.max(2,Math.min(99,(M.total-prev)/(m-prev)*100)),"aria-label":"Next: "+k(m)+", "+n(m-M.total)+" steps left"},E("div",{"aria-hidden":"true"},[E("div.sv",null,k(m)),E("div.sd",null,k(m-M.total)+(M.post?" shy":" left"))])));
     else put(stamps, E("div.stamp.lock",{"aria-label":k(m)+", not yet"},E("div",{"aria-hidden":"true"},[E("div.sv",null,k(m)),E("div.sd",null,"\u00a0")])));
     if(got) prev=m;
   });
-  var msMeta = M.pre ? "9 to collect" : !nextM ? "All collected" : M.total===0 ? n(nextM)+" to your first stamp" : n(nextM-M.total)+" to "+k(nextM);
+  var msMeta = M.pre ? "9 to collect" : !nextM ? "All collected" : M.total===0 ? n(nextM)+" to your first stamp" : M.post ? n(nextM-M.total)+" shy of "+k(nextM) : n(nextM-M.total)+" to "+k(nextM);
   put(app, E("section.card",R(),[E("div.card-h",null,[E("span.label",null,"Milestones"),E("span.meta",null,msMeta)]), stamps]));
 
   /* months */
@@ -570,7 +583,9 @@ function renderExplorer(ex, M){
   function step(dlt){ if(isWeek) VIEW.wk=Math.max(0,Math.min(b.maxWk,VIEW.wk+dlt)); else VIEW.mo=Math.max(0,Math.min(b.curMo,VIEW.mo+dlt)); renderExplorer(ex,M); }
   pv.addEventListener("click",function(){ step(-1); }); nx.addEventListener("click",function(){ step(1); });
   put(ex, E("div.ex-top",null,[E("div.seg",{role:"group","aria-label":"View"},[tW,tM]), E("div.navs",null,[pv,nx])]));
-  put(ex, isWeek ? weekBody(M, VIEW.wk) : monthBody(M, VIEW.mo));
+  var body = isWeek ? weekBody(M, VIEW.wk) : monthBody(M, VIEW.mo);
+  put(ex, body);
+  var live=document.getElementById("exLive"); if(live) live.textContent = body.summary || "";
   syncSel(); grow(ex);
 }
 function weekBody(M, kx){
@@ -578,15 +593,16 @@ function weekBody(M, kx){
   var w1span = M.weeks[0].days<7 ? fd(0,{weekday:"short"})+"–Sun" : "Mon–Sun";
   var title = isCur?"This week":M.pre?"Week 1":"Week of "+short(w.s);
   var v = M.pre ? {c:"start",t:"Starts "+fd(0,{weekday:"short"}),l:["Week 1 runs ",B(w1span),", so its goal is ",B(n(T)),". Every step counts, walking day or not."]} : verdict(M,w.s,w.e,W,T,"week");
-  frag.push(E("div",{"aria-live":"polite"},[E("div.ex-title",null,[E("span.t",null,title), E("span.meta",null,short(w.s)+" – "+short(w.e))]),
+  frag.push(E("div",null,[E("div.ex-title",null,[E("span.t",null,title), E("span.meta",null,short(w.s)+" – "+short(w.e))]),
     E("div.verdict",null,[E("span.chip."+v.c,null,v.t), E("span",null,v.l)])]));
+  frag.summary = title+", "+short(w.s)+" to "+short(w.e)+". "+v.t+". "+n(W)+" of "+n(T)+" steps.";
   frag.push(E("div.wk-total",null,[E("span.n",null,n(W)),E("span.of",null,"of "+n(T)+(w.days<7?" ("+w.days+"-day week)":""))]));
   frag.push(E("div.meter",{cls:hit?"done":null,"aria-hidden":"true"},E("i",{"data-w":Math.min(100,W/T*100)})));
   var monday = w.s===0 ? w.e-6 : w.s, mx=12500, big=0, best=null;
   for(var j=0;j<7;j++){ var dj=monday+j; if(dj>=0&&dj<N&&dj<=M.t){ mx=Math.max(mx,M.daily[dj]*1.08); if(M.daily[dj]>=DAY_GOAL) big++; if(best===null||M.daily[dj]>M.daily[best]) best=dj; } }
   var tl=DAY_GOAL/mx*100, cols=E("div.days");
   "MTWTFSS".split("").forEach(function(L,j){
-    var di=monday+j, out=di<0||di>=N, fut=di>M.t, v2=(out||fut)?0:M.daily[di], isT=di===M.t, goal=v2>=DAY_GOAL;
+    var di=monday+j, out=di<0||di>=N, fut=di>M.t, v2=(out||fut)?0:M.daily[di], isT=!out&&di===M.t, goal=v2>=DAY_GOAL;
     var col = out ? E("div.col.out") : E("div.col",null,[E("div.fill",{cls:isT?"today":goal?"goal":null,"data-h":Math.min(100,v2/mx*100)},(goal&&!isT)?E("div.chk",{"aria-hidden":"true"},"✓"):null),E("div.tl",{style:"bottom:"+tl+"%"})]);
     var lab = out ? "not in "+YEAR : fd(di,{weekday:"long"})+", "+(fut?"still ahead":n(v2)+" steps"+(isT?" so far today":""));
     put(cols, E("div.day",{cls:isT?"is-today":null,role:"img","aria-label":lab},[col,E("div.dn",{"aria-hidden":"true"},L),E("div.dv",{"aria-hidden":"true"},out?"–":fut?"":k(v2))]));
@@ -599,8 +615,9 @@ function monthBody(M, mi){
   var mo=M.months[mi], isCur=!M.post&&!M.pre&&mi===M.curMo, W=mo.W, T=mo.target, hit=W>=T, frag=[];
   var name=fd(mo.s,{month:"long"});
   var v = M.pre ? {c:"start",t:"Starts "+fd(0,{weekday:"short"}),l:[name+"’s plan is ",B(n(T))," steps, about ",B(n(PD))," a day."]} : verdict(M,mo.s,mo.e,W,T,"month");
-  frag.push(E("div",{"aria-live":"polite"},[E("div.ex-title",null,[E("span.t",null,isCur?"This month":name+" "+YEAR), E("span.meta",null,"Plan "+n(T))]),
+  frag.push(E("div",null,[E("div.ex-title",null,[E("span.t",null,isCur?"This month":name+" "+YEAR), E("span.meta",null,"Plan "+n(T))]),
     E("div.verdict",null,[E("span.chip."+v.c,null,v.t), E("span",null,v.l)])]));
+  frag.summary = (isCur?"This month":name+" "+YEAR)+". "+v.t+". "+n(W)+" of "+n(T)+" steps.";
   frag.push(E("div.wk-total",null,[E("span.n",null,n(W)),E("span.of",null,"of "+n(T))]));
   frag.push(E("div.meter",{cls:hit?"done":null,"aria-hidden":"true"},E("i",{"data-w":Math.min(100,W/T*100)})));
   var cal=E("div.cal"); "MTWTFSS".split("").forEach(function(L){ put(cal,E("div.hd",{"aria-hidden":"true"},L)); });
@@ -631,11 +648,13 @@ function drawTrail(host, M){
   S("path",{"class":"path-base",d:D},null,svg); S("path",{"class":"path-dash",d:D},null,svg);
   var p=S("path",{"class":"path-done",d:D},null,svg), g=S("g",{},null,svg);
   host.appendChild(svg);
-  var L=p.getTotalLength(), youEnd=p.getPointAtLength(L*f);
-  function near(a,b,r){ return Math.abs(a.x-b.x)<r && Math.abs(a.y-b.y)<r*.8; }
-  [500000,1000000,1500000,2000000,2500000].forEach(function(m){ var pt=p.getPointAtLength(L*m/GOAL), hit=M.total>=m;
+  var L=p.getTotalLength(), youEnd=p.getPointAtLength(L*f), atTop=f>=0.96;
+  function box(a,b){ return a.x<b.x+b.w && b.x<a.x+a.w && a.y<b.y+b.h && b.y<a.y+a.h; }
+  var yb={x:youEnd.x-11,y:youEnd.y-11,w:22,h:22}, yl=atTop?{x:youEnd.x-13,y:youEnd.y+12,w:30,h:12}:{x:youEnd.x-12,y:youEnd.y-25,w:30,h:12};
+  [500000,1000000,1500000,2000000,2500000].forEach(function(m){ var pt=p.getPointAtLength(L*m/GOAL), hit=M.total>=m, lab=k(m);
     S("circle",{"class":"ms-dot"+(hit?" hit":""),cx:pt.x,cy:pt.y,r:3.4},null,g);
-    if(!near(pt,youEnd,30)) S("text",{"class":"ms-lab"+(hit?" hit":""),x:pt.x+6,y:pt.y-7},k(m),g); });
+    var lb={x:pt.x+5,y:pt.y-17,w:lab.length*6.2+4,h:12};
+    if(M.pre || (!box(lb,yb) && !box(lb,yl))) S("text",{"class":"ms-lab"+(hit?" hit":""),x:pt.x+6,y:pt.y-7},lab,g); });
   var s=p.getPointAtLength(0), e=p.getPointAtLength(L);
   S("text",{"class":"end-lab",x:s.x-2,y:s.y+20},"Jan 1",g);
   S("line",{x1:e.x,y1:e.y,x2:e.x,y2:e.y-22,stroke:"#1E2A23","stroke-width":1.5},null,g);
@@ -643,7 +662,6 @@ function drawTrail(host, M){
   var summitTxt = M.goalAt!==undefined ? "2.7M · reached "+short(M.goalAt) : "2.7M · Dec 31";
   S("text",{"class":"summit",x:e.x-8,y:e.y-6,"text-anchor":"end"},summitTxt,g);
   var ring=S("circle",{"class":"you-ring",r:7,cx:s.x,cy:s.y},null,g), you=S("circle",{"class":"you",r:7,cx:s.x,cy:s.y},null,g), lab=S("text",{"class":"you-lab",x:s.x,y:s.y},"YOU",g);
-  var atTop = f>=0.96;
   p.style.strokeDasharray=L+" "+L; p.style.strokeDashoffset=L;
   var t0=null, dur=(REDUCE||M.pre)?1:1700;
   function step(ts){ if(!t0) t0=ts; var q=Math.min(1,(ts-t0)/dur), ez=1-Math.pow(1-q,3), cur=L*f*ez, pt=p.getPointAtLength(cur);
