@@ -313,6 +313,7 @@ function readInput(){
       sameLists = both>=7 && eq===both; }
     if(!vals.length && pvals.length){ vals=pvals; s0=sp; }   /* no Watch data: check the iPhone list instead */
     var warn=[];
+    if(!D && !vals.length && !pvals.length && t>=0 && t<N) warn.push("No steps came through from Health, so this shows 0. On this iPhone, open Settings, then Health, then Data Access & Devices, then Shortcuts, and turn on Steps. If it’s already on, check the two “Source is” picks in the shortcut.");
     if(sameLists) warn.push("The shortcut’s two device steps aren’t set up yet, so steps are counted twice. Open the shortcut, tap “Source is” in each Find Health Samples step, and pick the Apple Watch in the first and the iPhone in the second.");
     if(t<dev) warn.push("These numbers are from "+wdShort(t)+". Open the shortcut for today’s.");
     else if(fromFuture) warn.push("The shortcut’s date ("+nb(dt(tn).toLocaleDateString("en-US",{timeZone:"UTC",weekday:"short",month:"short",day:"numeric",year:"numeric"}))+") is ahead of this phone’s, so today’s date was used. Its date format should be yyyy-MM-dd, with a lowercase yyyy.");
